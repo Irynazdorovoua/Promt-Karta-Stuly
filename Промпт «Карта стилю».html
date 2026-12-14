@@ -1,0 +1,171 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Промпт «Карта стилю»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow lesson card — eyebrow, title, how-to steps, prompt box with copy button, small note */
+:root {
+  --bg: #f6f2f4;
+  --card: #ffffff;
+  --ink: #2a2127;
+  --muted: #6e6168;
+  --line: #e6dce1;
+  --accent: #7a3e65;
+  --accent-ink: #ffffff;
+  --prompt-bg: #faf6f8;
+  --ok: #3d7a5a;
+  --display: "Cormorant Garamond", "Georgia", serif;
+  --body: "Onest", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1619; --card: #241e22; --ink: #efe7ea; --muted: #b2a3ab;
+    --line: #3a3036; --accent: #d49bbf; --accent-ink: #1b1619;
+    --prompt-bg: #1f1a1d; --ok: #8fcfaa; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1619; --card: #241e22; --ink: #efe7ea; --muted: #b2a3ab;
+  --line: #3a3036; --accent: #d49bbf; --accent-ink: #1b1619;
+  --prompt-bg: #1f1a1d; --ok: #8fcfaa; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 48px;
+}
+.card {
+  max-width: 680px; margin: 0 auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: clamp(20px, 5vw, 40px);
+  display: grid; gap: 28px;
+}
+.swatches { display: flex; gap: 6px; }
+.swatches span { width: 22px; height: 22px; border-radius: 50%; }
+.eyebrow {
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600; margin: 14px 0 6px;
+}
+h1 {
+  font-family: var(--display); font-weight: 600; font-size: clamp(32px, 7vw, 44px);
+  line-height: 1.05; margin: 0; text-wrap: balance;
+}
+.lead { color: var(--muted); margin: 10px 0 0; max-width: 60ch; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 24px; margin: 0 0 12px; }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: s; }
+ol.steps li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; counter-increment: s; }
+ol.steps li::before {
+  content: counter(s); width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid var(--accent); color: var(--accent);
+  display: grid; place-items: center; font-weight: 600; font-size: 14px;
+}
+ol.steps li > div { min-width: 0; padding-top: 2px; }
+.prompt-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--prompt-bg); }
+.prompt-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line);
+}
+.prompt-head span { font-size: 13px; color: var(--muted); font-weight: 500; }
+button.copy {
+  font: 600 15px/1 var(--body); background: var(--accent); color: var(--accent-ink);
+  border: 0; border-radius: 999px; padding: 12px 20px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; transition: transform .12s ease, opacity .12s;
+}
+button.copy:hover { opacity: .9; }
+button.copy:active { transform: scale(.97); }
+button.copy:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+button.copy.done { background: var(--ok); }
+.copy-big { width: 100%; justify-content: center; padding: 16px 20px; font-size: 16px; }
+pre.prompt {
+  margin: 0; padding: 18px; white-space: pre-wrap; word-wrap: break-word;
+  font: 400 15px/1.65 var(--body); color: var(--ink);
+  user-select: all; -webkit-user-select: all;
+}
+.prompt-foot { padding: 0 14px 14px; }
+.note {
+  font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; margin: 0;
+}
+.note strong { color: var(--ink); font-weight: 600; }
+.brand { font-size: 13px; color: var(--muted); text-align: center; margin: 0; }
+@media (prefers-reduced-motion: reduce) { button.copy { transition: none; } }
+</style>
+
+<main class="card">
+  <header>
+    <div class="swatches" aria-hidden="true">
+      <span style="background:#e9b9a0"></span>
+      <span style="background:#9fb3cf"></span>
+      <span style="background:#b0723f"></span>
+      <span style="background:#2f3c6b"></span>
+    </div>
+    <p class="eyebrow">Додатковий матеріал до уроку</p>
+    <h1>Промпт «Карта стилю»</h1>
+    <p class="lead">Кольоротип, відтінки одягу й волосся, форма обличчя та метали — за одним фото, у твоєму ШІ-чаті.</p>
+  </header>
+
+  <section>
+    <h2>Як користуватися</h2>
+    <ol class="steps">
+      <li><div>Натисни <strong>«Скопіювати промпт»</strong> нижче.</div></li>
+      <li><div>Відкрий ШІ-чат, який уміє аналізувати фото: Claude, ChatGPT або Gemini.</div></li>
+      <li><div>Встав текст і додай своє фото: денне світло, обличчя без фільтрів, видно волосся й очі.</div></li>
+    </ol>
+  </section>
+
+  <section class="prompt-wrap">
+    <div class="prompt-head">
+      <span>Текст промпту</span>
+      <button class="copy" id="copy-top" type="button" data-copy>Скопіювати</button>
+    </div>
+<pre class="prompt" id="prompt">Проаналізуй, будь ласка, моє фото і допоможи мені скласти персональну карту стилю. Мені важливий доброзичливий, підтримуючий тон — без критики зовнішності чи ваги, фокус тільки на кольорі, формі обличчя та стилі.
+
+Розкажи:
+1. Мій ймовірний кольоротип (весна/літо/осінь/зима або підтип) — за тоном шкіри, очей і волосся на фото.
+2. 5-6 кольорів одягу, які, ймовірно, підкреслять моє обличчя, і 2-3 кольори, яких краще уникати біля обличчя.
+3. Відтінки фарбування волосся, які зазвичай пасують цьому кольоротипу (2-3 варіанти, від природних до сміливіших).
+4. Форму обличчя — і 2-3 зачіски чи стрижки, які їй зазвичай личать.
+5. Метали та аксесуари (золото/срібло/бронза), які гармонують із цим кольоротипом.
+
+Наприкінці оформи все як коротку «карту стилю» — структуровано, дружньо, без критичних формулювань, можеш додати емодзі для затишної подачі.</pre>
+    <div class="prompt-foot">
+      <button class="copy copy-big" id="copy-main" type="button" data-copy>Скопіювати промпт</button>
+    </div>
+  </section>
+
+  <p class="note"><strong>Про фото.</strong> Інші люди твого фото не бачать, але воно залишається в історії чату, доки ти її не видалиш. Тож завантажуй лише те фото, яким тобі спокійно поділитися. Результат — орієнтир для натхнення, освітлення на фото може трохи змінювати відтінки.</p>
+
+  <p class="brand">ZDOROVOUA · Ірина</p>
+</main>
+
+<script>
+(function () {
+  var text = document.getElementById('prompt').textContent;
+  function selectPrompt() {
+    var r = document.createRange();
+    r.selectNodeContents(document.getElementById('prompt'));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  function flash(btn, label) {
+    var orig = btn.dataset.orig || btn.textContent;
+    btn.dataset.orig = orig;
+    btn.textContent = label;
+    btn.classList.add('done');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = orig; btn.classList.remove('done'); }, 2200);
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p;
+      try { p = navigator.clipboard.writeText(text); } catch (e) { p = Promise.reject(e); }
+      p.then(function () { flash(btn, 'Скопійовано ✓'); })
+       .catch(function () { selectPrompt(); flash(btn, 'Текст виділено — натисни «Копіювати»'); });
+    });
+  });
+})();
+</script>
+
+</body></html>
